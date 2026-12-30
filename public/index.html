@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArixShield Demo Target App</title>
+  <script src="https://arix-shield.vercel.app/arix-client.js" data-arix-key="ARIX_LIVE_ZT7X82At7Hzqg3NqiV32JYxg" defer></script>
+  <link rel="stylesheet" href="/public/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ArixShield Integration Testbed</h1>
+        <p class="muted">Demo storefront API pre-configured with your ArixShield Frontend, Backend, and Canary keys.</p>
+      </div>
+      <div id="status-badge" class="badge">Checking ArixShield config…</div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Email &amp; Password Auth</h2>
+        <label for="email">Email</label>
+        <input id="email" type="email" value="demo@acme-store.test">
+        <label for="password">Password</label>
+        <input id="password" type="password" value="DemoPass-2026!">
+        <div class="row">
+          <button id="btn-login" type="button">Sign In</button>
+          <button id="btn-signup" class="secondary" type="button">Sign Up</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Catalog Search</h2>
+        <label for="search-q">Query</label>
+        <input id="search-q" type="text" value="Keyboard">
+        <div class="row">
+          <button id="btn-search" type="button">Run Search</button>
+          <button id="btn-search-probe" class="secondary" type="button">Test Filter Probe</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Support &amp; Canary Probe</h2>
+        <label for="chat-msg">Message</label>
+        <textarea id="chat-msg" rows="2">Where is my order?</textarea>
+        <div class="row">
+          <button id="btn-chat" type="button">Send Message</button>
+          <button id="btn-orders" class="secondary" type="button">List Orders</button>
+          <button id="btn-canary" class="secondary" type="button">Trigger Canary Key</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Live Response &amp; ArixShield Decision</h2>
+      <pre id="output">Click any action above to inspect the live response and X-Arix-Status header.</pre>
+    </section>
+  </div>
+  <script src="/public/app.js" defer></script>
+</body>
+</html>
