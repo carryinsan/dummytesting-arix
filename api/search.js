@@ -7,11 +7,18 @@ const CATALOG = [
 ];
 
 export default async function handler(req, res) {
-  const check = await protectWithArix(req, res, null);
+  const check = await protectWithArix(req, res);
   if (!check.allowed) return;
 
   const url = new URL(req.url || '/', 'http://localhost');
   const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
   const results = q ? CATALOG.filter((item) => item.name.toLowerCase().includes(q)) : CATALOG;
-  return sendJson(res, 200, { ok: true, query: q, count: results.length, results, shield: check.decision || null });
+  return sendJson(res, 200, {
+    ok: true,
+    query: q,
+    count: results.length,
+    results,
+    latencyMs: check.latencyMs,
+    shield: check.decision || null
+  });
 }

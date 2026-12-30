@@ -1,12 +1,8 @@
-# ArixShield Demo Target App
+# ArixShield Live Stress-Test & Integration Demo
 
-A zero-dependency Vercel + Node.js demo storefront/API wired to ArixShield using the single `action: "inspect"` cloud check and `arix-client.js` browser sensor.
+A zero-dependency Vercel + Node.js interactive console wired to **ArixShield** (`https://arix-shield.vercel.app`) with one-click normal traffic checks, security rule probes, Canary Tripwire testing, and a 25x rapid burst test.
 
-## Quick Setup (GitHub + Vercel)
-
-1. Push all files in this repository to a new GitHub repo.
-2. Import the repo into Vercel and set these 3 Environment Variables:
-   - `ARIX_SHIELD_URL` = `https://arix-shield.vercel.app` (your deployed ArixShield URL)
-   - `ARIX_LIVE_KEY` = `ARIX_LIVE_...` (your public Frontend Key)
-   - `ARIX_SECRET_KEY` = `ARIX_SECRET_...` (your private Backend Key)
-3. Deploy and open the site URL. Use the built-in QA console to test normal requests and inspect how ArixShield handles them in **OBSERVE** vs **ENFORCE** mode.
+## Deploy to Vercel
+1. Push all files to a **private** GitHub repository (since `ARIX_SECRET_...` is pre-configured in `api/_arix.js`).
+2. Import into Vercel and deploy (no extra env vars needed, though `ARIX_SHIELD_URL`, `ARIX_LIVE_KEY`, `ARIX_SECRET_KEY`, and `ARIX_CANARY_KEY` override the defaults if set).
+3. Open your deployed URL and click **Run All 11 Probes** or **25x Burst Test** while toggling **OBSERVE** vs **ENFORCE** in your ArixShield Command Center.

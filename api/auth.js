@@ -1,22 +1,19 @@
-import { protectWithArix, readBody, sendJson } from './_arix.js';
-
-const demoUsers = new Map([
-  ['demo@acme-store.test', { email: 'demo@acme-store.test', role: 'customer' }]
-]);
+import { protectWithArix, readRawAndJson, sendJson } from './_arix.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
-  const body = await readBody(req);
-  const check = await protectWithArix(req, res, body);
+  const { raw, parsed } = await readRawAndJson(req);
+  const check = await protectWithArix(req, res, { body: parsed, rawText: raw });
   if (!check.allowed) return;
 
-  const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  const email = String(parsed.email || '').trim().toLowerCase();
+  const password = String(parsed.password || '');
   if (!email || !password) return sendJson(res, 400, { error: 'Email and password are required.' });
-
-  if (body.mode === 'signup') {
-    demoUsers.set(email, { email, role: 'customer' });
-    return sendJson(res, 201, { ok: true, mode: 'signup', user: { email, role: 'customer' }, shield: check.decision || null });
-  }
-  return sendJson(res, 200, { ok: true, mode: 'login', user: { email, role: 'customer' }, shield: check.decision || null });
+  return sendJson(res, 200, {
+    ok: true,
+    mode: parsed.mode === 'signup' ? 'signup' : 'login',
+    user: { email, role: 'customer' },
+    latencyMs: check.latencyMs,
+    shield: check.decision || null
+  });
 }

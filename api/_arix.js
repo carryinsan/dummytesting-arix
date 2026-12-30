@@ -11,13 +11,42 @@ export function getShieldConfig() {
   return { shieldUrl, secretKey, liveKey, canaryKey };
 }
 
-export async function readBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
+export async function readRawAndJson(req) {
+  if (typeof req.rawBody === 'string') {
+    const raw = req.rawBody;
+    try { return { raw, parsed: JSON.parse(raw) }; } catch { return { raw, parsed: { raw } }; }
+  }
+  if (req.body && typeof req.body === 'object') {
+    const raw = JSON.stringify(req.body);
+    return { raw, parsed: req.body };
+  }
   const chunks = [];
   for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   const raw = Buffer.concat(chunks).toString('utf8');
-  if (!raw) return {};
-  try { return JSON.parse(raw); } catch { return { raw }; }
+  if (!raw) return { raw: '', parsed: {} };
+  try { return { raw, parsed: JSON.parse(raw) }; } catch { return { raw, parsed: { raw } }; }
+}
+
+export function extractJsonKeys(rawText, parsed) {
+  const keys = new Set();
+  if (typeof rawText === 'string' && rawText) {
+    const re = /"([^"\\]{1,64})"\s*:/g;
+    let m;
+    while ((m = re.exec(rawText)) !== null && keys.size < 128) keys.add(m[1]);
+  }
+  const walk = (node, depth = 0) => {
+    if (!node || typeof node !== 'object' || depth > 8 || keys.size >= 128) return;
+    if (Array.isArray(node)) {
+      for (const item of node.slice(0, 20)) walk(item, depth + 1);
+      return;
+    }
+    for (const k of Object.keys(node)) {
+      keys.add(k);
+      walk(node[k], depth + 1);
+    }
+  };
+  walk(parsed);
+  return [...keys];
 }
 
 export function sendJson(res, status, payload) {
@@ -27,18 +56,22 @@ export function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-export async function protectWithArix(req, res, body) {
+export async function protectWithArix(req, res, { body = null, rawText = '', overridePath = null, extraHeaders = null } = {}) {
   const { shieldUrl, secretKey } = getShieldConfig();
+  const started = Date.now();
   if (!secretKey) {
     res.setHeader('X-Arix-Status', 'unconfigured');
-    return { allowed: true, status: 200, unconfigured: true };
+    return { allowed: true, status: 200, latencyMs: 0, unconfigured: true };
   }
   const forwardedFor = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  const ip = forwardedFor || req.socket?.remoteAddress || '127.0.0.1';
+  const ip = forwardedFor || req.socket?.remoteAddress || '203.0.113.10';
+  const headers = { ...req.headers, ...(extraHeaders || {}) };
+  const jsonKeys = extractJsonKeys(rawText, body);
+
   try {
     const response = await fetch(`${shieldUrl}/api/shield`, {
       method: 'POST',
-      signal: AbortSignal.timeout(1500),
+      signal: AbortSignal.timeout(2500),
       headers: {
         'Content-Type': 'application/json',
         'X-Arix-Server-Key': secretKey
@@ -46,24 +79,36 @@ export async function protectWithArix(req, res, body) {
       body: JSON.stringify({
         action: 'inspect',
         method: req.method,
-        path: req.url,
+        path: overridePath || req.url,
         ip,
-        headers: req.headers,
+        headers,
+        jsonKeys,
         body
       })
     });
+    const latencyMs = Date.now() - started;
     const decision = await response.json().catch(() => ({ allowed: true }));
-    res.setHeader('X-Arix-Status', decision.allowed === false ? 'blocked' : (decision.action || 'allow'));
+    const statusLabel = decision.allowed === false
+      ? (decision.action === 'shadow' ? 'shadow-trap' : 'blocked')
+      : (decision.action === 'observe' ? 'observed' : 'allowed');
+
+    res.setHeader('X-Arix-Status', statusLabel);
+    res.setHeader('X-Arix-Latency-Ms', String(latencyMs));
+
     if (decision && decision.allowed === false) {
       sendJson(res, decision.status || 403, {
         blockedBy: 'ArixShield',
+        statusLabel,
+        latencyMs,
         decision
       });
-      return { allowed: false, decision };
+      return { allowed: false, latencyMs, decision };
     }
-    return { allowed: true, decision };
+    return { allowed: true, latencyMs, decision };
   } catch (err) {
+    const latencyMs = Date.now() - started;
     res.setHeader('X-Arix-Status', 'fail-open');
-    return { allowed: true, error: String(err?.message || err) };
+    res.setHeader('X-Arix-Latency-Ms', String(latencyMs));
+    return { allowed: true, latencyMs, error: String(err?.message || err) };
   }
 }
