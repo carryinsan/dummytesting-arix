@@ -1,12 +1,15 @@
 {
-  "name": "arix-shield-live-stress-demo",
-  "version": "2.0.0",
+  "name": "arixshield-live-stress-arena",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "Zero-dependency Vercel Hobby live customer dummy site and 12-suite stress-test arena for ArixShield.",
   "engines": {
     "node": "22.x"
   },
   "scripts": {
-    "check": "node --check api/_arix.js api/config.js api/auth.js api/search.js api/chat.js api/orders.js api/probe.js api/canary-probe.js"
-  }
+    "check": "node --check lib/arix-config.js && node --check api/target.js && node --check api/probe.js && node --check public/arena.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
 }
