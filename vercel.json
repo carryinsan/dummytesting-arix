@@ -19,10 +19,14 @@
     { "source": "/static/(.*)", "destination": "/api/target" },
     { "source": "/robots.txt", "destination": "/api/target" },
     { "source": "/.env", "destination": "/api/target" },
+    { "source": "/.git/(.*)", "destination": "/api/target" },
     { "source": "/wp-login.php", "destination": "/api/target" },
+    { "source": "/phpinfo.php", "destination": "/api/target" },
     { "source": "/swagger", "destination": "/api/target" },
     { "source": "/swagger/(.*)", "destination": "/api/target" },
     { "source": "/openapi.json", "destination": "/api/target" },
-    { "source": "/openapi.json/(.*)", "destination": "/api/target" }
+    { "source": "/openapi.json/(.*)", "destination": "/api/target" },
+    { "source": "/graphql", "destination": "/api/target" },
+    { "source": "/actuator/(.*)", "destination": "/api/target" }
   ]
 }

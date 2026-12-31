@@ -39,19 +39,21 @@ async function executeSingleProbe(probe, baseUrl) {
       let serverKey = ARIX_CONFIG.BACKEND_SECRET_KEY;
       if (probe.keyOverride === 'invalid') serverKey = 'ARIX_SECRET_INVALID_RANDOM_KEY_999999999999';
       else if (probe.keyOverride === 'live') serverKey = ARIX_CONFIG.FRONTEND_LIVE_KEY;
+      else if (probe.keyOverride === 'missing') serverKey = null;
       else if (typeof probe.keyOverride === 'string') serverKey = probe.keyOverride;
 
       headers = {
         'Content-Type': 'application/json',
-        'X-Arix-Server-Key': serverKey,
+        ...(serverKey !== null ? { 'X-Arix-Server-Key': serverKey } : {}),
         ...(probe.extraHeaders || {})
       };
-      body = typeof probe.rawBody === 'string'
-        ? probe.rawBody
-        : JSON.stringify(probe.payload || { action: 'inspect', method: 'GET', path: '/api/orders', ip: '203.0.113.10', headers: {} });
+      if (method !== 'GET' && method !== 'HEAD') {
+        body = typeof probe.rawBody === 'string'
+          ? probe.rawBody
+          : JSON.stringify(probe.payload || { action: 'inspect', method: 'GET', path: '/api/orders', ip: '203.0.113.10', headers: {} });
+      }
     } else {
       const targetPath = String(probe.path || '/api/orders');
-      // Use /api/target as transport when rawPath contains characters Vercel edge might normalize (e.g. %73, .., %252e)
       if (probe.preserveRawPath) {
         url = `${baseUrl}/api/target`;
         headers['x-arena-raw-path'] = targetPath;
@@ -61,6 +63,8 @@ async function executeSingleProbe(probe, baseUrl) {
       if (probe.clientIp) headers['x-arena-client-ip'] = String(probe.clientIp);
       if (probe.overrideHost) headers['x-arena-override-host'] = String(probe.overrideHost);
       if (probe.fakeContentEncoding) headers['x-arena-content-encoding'] = String(probe.fakeContentEncoding);
+      if (probe.spoofXff) headers['x-arena-spoof-xff'] = String(probe.spoofXff);
+      if (probe.spoofCf) headers['x-arena-spoof-cf'] = String(probe.spoofCf);
       for (const [k, v] of Object.entries(probe.headers || {})) {
         headers[k] = String(v);
       }
@@ -104,7 +108,7 @@ async function executeSingleProbe(probe, baseUrl) {
     let reason;
 
     if (mode === 'shield') {
-      if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403 || resp.status === 405 || resp.status === 429) {
         allowed = false;
         action = parsed?.action || 'reject';
         reason = parsed?.error || parsed?.reason || `HTTP_${resp.status}`;
@@ -132,6 +136,8 @@ async function executeSingleProbe(probe, baseUrl) {
 
     const relevantHeaders = {
       'content-type': resp.headers.get('content-type') || '',
+      'cache-control': resp.headers.get('cache-control') || '',
+      'x-content-type-options': resp.headers.get('x-content-type-options') || '',
       'x-arix-decision': decisionHeader,
       'x-arix-action': actionHeader,
       'x-arix-reason': reasonHeader,
@@ -190,6 +196,7 @@ async function executeSingleProbe(probe, baseUrl) {
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method !== 'POST') {
     res.statusCode = 405;
@@ -206,7 +213,7 @@ export default async function handler(req, res) {
   }
 
   const parallel = body?.parallel === true;
-  const delayMs = Math.max(0, Math.min(500, Number(body?.delayMs) || 0));
+  const delayMs = Math.max(0, Math.min(600, Number(body?.delayMs) || 0));
   const baseUrl = getBaseUrl(req);
   const batchStart = performance.now();
 

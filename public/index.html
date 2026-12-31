@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArixShield Live Stress-Test Arena — Mission Control</title>
+  <title>ArixShield Ultra-Brutal 120-RPM Stress Arena v2.0</title>
   <script src="https://arix-shield.vercel.app/arix-client.js" data-arix-key="ARIX_LIVE_ZT7X82At7Hzqg3NqiV32JYxg" defer></script>
   <style>
     :root {
@@ -29,10 +29,8 @@
 
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 64px; }
 
-    .container { max-width: 1360px; margin: 0 auto; padding: 24px 20px 64px; }
-
-    /* Header */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
       padding: 20px 24px; background: linear-gradient(135deg, #0f172a 0%, #111c33 100%);
@@ -55,23 +53,21 @@
     .pill.live { color: var(--pass); border-color: rgba(34, 197, 94, 0.4); background: var(--pass-bg); }
     .pill.running { color: var(--accent); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
 
-    /* KPI Bar */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px;
       margin-bottom: 20px;
     }
     .kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 15px 16px;
     }
-    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; font-family: var(--mono); letter-spacing: -0.03em; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; font-family: var(--mono); letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
     .kpi-value.good { color: var(--pass); }
     .kpi-value.bad { color: var(--fail); }
     .kpi-value.warn { color: var(--warn); }
 
-    /* Controls Bar */
     .controls {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 18px; background: var(--surface); border: 1px solid var(--border);
@@ -95,15 +91,14 @@
     button.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
 
     .mode-toggle {
-      display: inline-flex; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 3px;
+      display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px; gap: 2px;
     }
     .mode-toggle button {
-      border: none; background: transparent; padding: 6px 12px; font-size: 12px; color: var(--muted);
+      border: none; background: transparent; padding: 6px 11px; font-size: 12px; color: var(--muted);
     }
     .mode-toggle button.active { background: var(--surface-3); color: var(--accent); border-radius: 6px; }
 
-    /* Progress Bar */
     .progress-wrap {
       height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
       margin-bottom: 20px; border: 1px solid var(--border);
@@ -113,11 +108,9 @@
       transition: width 0.25s ease;
     }
 
-    /* Main Split Layout */
     .layout { display: grid; grid-template-columns: 1fr 370px; gap: 18px; align-items: start; }
     @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
 
-    /* Suite Cards */
     .suites { display: flex; flex-direction: column; gap: 12px; }
     .suite-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
@@ -161,7 +154,6 @@
     }
     .raw-box.open { display: block; }
 
-    /* Right Sidebar: Stream + Interactive Browser Sandbox */
     .sidebar { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; }
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
@@ -171,7 +163,7 @@
       display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700;
     }
     .log-stream {
-      height: 300px; overflow-y: auto; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px;
+      height: 320px; overflow-y: auto; padding: 10px 12px; font-family: var(--mono); font-size: 11.5px;
       background: #050810; display: flex; flex-direction: column; gap: 5px;
     }
     .log-line { word-break: break-word; color: #cbd5e1; }
@@ -179,7 +171,6 @@
     .log-line.fail { color: #fca5a5; }
     .log-line.info { color: #7dd3fc; }
 
-    /* Interactive Sandbox */
     .sandbox-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .sandbox-form {
       padding: 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
@@ -203,8 +194,8 @@
       <div class="brand">
         <div class="logo">AX</div>
         <div>
-          <h1>ArixShield Live Stress-Test Arena</h1>
-          <p>Zero-Dependency Customer Dummy Storefront &amp; 12-Suite Live Verification Engine</p>
+          <h1>ArixShield Ultra-Brutal 120-RPM Arena v2.0</h1>
+          <p>Zero-Dependency Vercel Hobby Storefront &amp; 16-Suite Exhaustive Live Verification Engine</p>
         </div>
       </div>
       <div class="env-pills">
@@ -236,6 +227,11 @@
         <div class="kpi-sub">Target &amp; Shield 5xx / 504</div>
       </div>
       <div class="kpi">
+        <div class="kpi-label">Live Rate (RPM)</div>
+        <div class="kpi-value" id="kpi-rpm">0</div>
+        <div class="kpi-sub" id="kpi-rpm-sub">Governor: 120 RPM safe</div>
+      </div>
+      <div class="kpi">
         <div class="kpi-label">Median / p95 Latency</div>
         <div class="kpi-value" id="kpi-lat">—</div>
         <div class="kpi-sub" id="kpi-lat-sub">p99: — ms</div>
@@ -249,11 +245,12 @@
 
     <section class="controls">
       <div class="control-group">
-        <button class="primary" id="btn-run-all">Run All 12 Suites (Live)</button>
+        <button class="primary" id="btn-run-all">Run All 16 Suites (Live)</button>
         <button class="danger" id="btn-stop" disabled>Stop</button>
         <div class="mode-toggle" role="group" aria-label="Stress mode">
-          <button id="mode-standard" class="active" type="button">Standard (~120 reqs)</button>
-          <button id="mode-brutal" type="button">Brutal (~300 reqs)</button>
+          <button id="mode-rpm120" class="active" type="button">120 RPM Ultra-Brutal (Vercel Free)</button>
+          <button id="mode-brutal" type="button">Fast Brutal (~400 reqs)</button>
+          <button id="mode-standard" type="button">Standard Quick</button>
         </div>
       </div>
       <div class="control-group">
@@ -275,7 +272,7 @@
             <button class="sm" id="btn-clear-log" type="button">Clear</button>
           </div>
           <div class="log-stream" id="log-stream">
-            <div class="log-line info">[ready] Click "Run All 12 Suites (Live)" or run any individual suite.</div>
+            <div class="log-line info">[ready] 120 RPM Ultra-Brutal mode active (Vercel Hobby safe). Click "Run All 16 Suites (Live)".</div>
           </div>
         </section>
 
@@ -284,7 +281,7 @@
             <span>Live Browser Guard Sandbox (Suite 2)</span>
           </div>
           <div class="sandbox-body">
-            <form class="sandbox-form" id="sandbox-login-form" action="/api/checkout" method="POST">
+            <form class="sandbox-form" id="sandbox-login-form" action="/api/login" method="POST">
               <h4>1. Normal Login Form</h4>
               <input type="email" name="email" value="customer@novastride.example" aria-label="Email" />
               <input type="password" name="password" value="SafeDemoPass2026!" aria-label="Password" />

@@ -1,9 +1,9 @@
 {
-  "name": "arixshield-live-stress-arena",
-  "version": "1.0.0",
+  "name": "arixshield-live-stress-arena-ultra",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency Vercel Hobby live customer dummy site and 12-suite stress-test arena for ArixShield.",
+  "description": "Zero-dependency Vercel Hobby live customer dummy site and 16-suite 120-RPM ultra-brutal stress-test arena for ArixShield.",
   "engines": {
     "node": "22.x"
   },

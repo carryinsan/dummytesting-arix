@@ -1,26 +1,15 @@
-# ArixShield Live Customer Dummy Site & Ultra Stress-Test Arena
+# ArixShield Ultra-Brutal 120-RPM Live Stress Arena v2.0
 
-Zero-dependency, Vercel Free Tier (Hobby) deployable customer dummy storefront + 12-suite live stress-test arena that tests your live ArixShield deployment (`https://arix-shield.vercel.app`) end-to-end with **zero mocks, zero fake passes, and zero simulated results**.
+Zero-dependency Vercel Hobby (Free Tier) customer storefront and 16-suite live stress-test engine targeting `https://arix-shield.vercel.app`.
 
-## Architecture (Vercel Hobby Safe)
+## What's Upgraded in v2.0
+- **120-RPM Token-Bucket Governor (Default Mode):** Paces all non-flood suites at `<= 120 req/min` (2 req/sec) with a live rolling 60-second RPM gauge so Vercel Hobby (`maxDuration: 10`, 2 functions) and Upstash Free Tier stay rock-steady with zero burst throttling.
+- **16 Exhaustive Live Suites:** Expands from 12 to 16 suites covering auth/key fuzzing, DOM/storage secret hygiene, 33 OWASP/NoSQL/SQLi/XSS/CMDi/SSRF/SSTI/XXE vectors, 14 parser/Unicode/60KB/prototype-pollution crash tests, 12 P0/P1/header-spoof/1KB-ReDoS regressions, randomized-IP exact 120-RPM rate-limit boundary + CGNAT `/24` + XFF-spoof proof, 12 honeypot/hidden-surface/isolation checks, 8 AI/jailbreak/tool-hijack/exfil checks, 22 tricky benign false-positive tests (including PUT/PATCH/DELETE), sustained mixed concurrency, dual fail-open survival (GET + checkout POST), security header hygiene, credential-stuffing/login SQLi, evasion/encoding matrix (form/text/multipart/comments), header/CRLF/cookie/UA injection, and end-of-run latency drift verification.
+- **100% Live & Exportable:** Zero mocks, zero dependencies, 1-click JSON, CSV, and printable HTML/PDF reports.
 
-- **0 npm dependencies** (`dependencies: {}`, `devDependencies: {}`, Node.js 22 native `fetch`, `crypto`, `performance.now()`).
-- **Exactly 2 Serverless Functions**:
-  - `api/target.js`: Realistic e-commerce/SaaS customer backend wrapped in the real ArixShield fail-open middleware (`POST https://arix-shield.vercel.app/api/shield`).
-  - `api/probe.js`: Stateless server-side test executor that runs fast (<3s) chunks of live HTTP attacks, restricted-header probes, and protocol tests against both your deployed `api/target.js` and `https://arix-shield.vercel.app/api/shield`.
-- **Browser-Orchestrated Chunked Runner (`public/index.html` + `public/arena.js`)**: Loads the real `https://arix-shield.vercel.app/arix-client.js` script, paces all 12 suites in Vercel-safe waves, and exports real **JSON**, **CSV**, and **HTML/PDF** reports.
-
-## 3-Step Vercel Free Tier Deployment
-
-1. **Push to GitHub (or Upload via Vercel CLI)**:
-   - Extract this archive into a new GitHub repository (keep `package.json` at the repo root) and push to `main`.
-2. **Import & Deploy on Vercel Hobby**:
-   - In Vercel, click **Add New Project**, import your repository, leave Build Command empty (Framework Preset: **Other**), and click **Deploy**. No environment variables are required—your keys are pre-configured in `lib/arix-config.js` and `public/index.html`.
-3. **Add Your Deployed URL to ArixShield Allowed Origins**:
-   - Copy your deployed Vercel URL (for example, `https://your-arena.vercel.app`) and add it to your project's **Allowed Origins** in the ArixShield Dashboard (`https://arix-shield.vercel.app/dashboard`) so `arix-client.js` origin attestation passes cleanly.
-
-## Verify Locally
-
+## Deploy to Vercel Hobby (Free Tier)
 ```bash
 npm run check
+vercel --prod
 ```
+Deploy this folder to your **dummy arena** Vercel project (for example `dummytesting-arix`), **not** your main `arix-shield` project.

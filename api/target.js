@@ -31,7 +31,6 @@ function readRawBody(req, maxBytes = 256 * 1024) {
 function collectJsonKeys(rawBody) {
   if (!rawBody || typeof rawBody !== 'string') return [];
   const keys = new Set();
-  // Capture literal prototype-pollution keys before JSON.parse strips __proto__
   const rawKeyRe = /"(?:(__proto__|constructor|prototype))"\s*:/g;
   let m;
   while ((m = rawKeyRe.exec(rawBody)) !== null && keys.size < 64) {
@@ -40,7 +39,7 @@ function collectJsonKeys(rawBody) {
   try {
     const parsed = JSON.parse(rawBody);
     const walk = (node, prefix, depth) => {
-      if (!node || typeof node !== 'object' || depth > 8 || keys.size >= 64) return;
+      if (!node || typeof node !== 'object' || depth > 12 || keys.size >= 64) return;
       if (Array.isArray(node)) {
         for (let i = 0; i < Math.min(node.length, 8); i++) walk(node[i], prefix, depth + 1);
         return;
@@ -105,12 +104,18 @@ export default async function handler(req, res) {
     if (typeof req.headers['x-arena-content-encoding'] === 'string') {
       forwardedHeaders['content-encoding'] = req.headers['x-arena-content-encoding'];
     }
+    if (typeof req.headers['x-arena-spoof-xff'] === 'string') {
+      forwardedHeaders['x-forwarded-for'] = req.headers['x-arena-spoof-xff'];
+    }
+    if (typeof req.headers['x-arena-spoof-cf'] === 'string') {
+      forwardedHeaders['cf-connecting-ip'] = req.headers['x-arena-spoof-cf'];
+    }
 
     const simulateOutage = query.get('simulate_shield_outage') === '1';
     const shieldEndpoint = simulateOutage
       ? 'http://192.0.2.1:81/api/shield'
       : `${ARIX_CONFIG.SHIELD_BASE_URL}/api/shield`;
-    const timeoutMs = simulateOutage ? 50 : ARIX_CONFIG.FAIL_OPEN_TIMEOUT_MS;
+    const timeoutMs = simulateOutage ? 60 : ARIX_CONFIG.FAIL_OPEN_TIMEOUT_MS;
 
     let failOpen = false;
     let shieldDecision = null;
@@ -176,15 +181,15 @@ export default async function handler(req, res) {
       ...(failOpen ? { 'X-Dummy-FailOpen': 'true' } : {})
     };
 
-    // Controlled 400 validation route for Suite 12
     if (pathname === '/api/checkout' && query.get('force_bad_request') === '1') {
       return sendJson(res, 400, { error: 'Invalid checkout payload: quantity must be a positive integer.', code: 'BAD_REQUEST' }, baseHeaders);
     }
 
-    // Realistic customer storefront & SaaS endpoints
     if (pathname === '/robots.txt') {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       for (const [k, v] of Object.entries(baseHeaders)) res.setHeader(k, String(v));
       res.end('User-agent: *\nAllow: /shop/\nDisallow: /admin/\n');
       return;
@@ -217,6 +222,10 @@ export default async function handler(req, res) {
       }, baseHeaders);
     }
 
+    if (pathname === '/api/login') {
+      return sendJson(res, 200, { ok: true, authenticated: true, user: 'customer@novastride.example' }, baseHeaders);
+    }
+
     if (pathname === '/api/search') {
       return sendJson(res, 200, {
         ok: true,
@@ -227,11 +236,11 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/comment') {
-      return sendJson(res, 200, { ok: true, accepted: true, bytes: rawBody.length }, baseHeaders);
+      return sendJson(res, 200, { ok: true, method, accepted: true, bytes: rawBody.length }, baseHeaders);
     }
 
     if (pathname === '/api/checkout') {
-      return sendJson(res, 200, { ok: true, orderId: `ORD-${Date.now()}`, status: 'confirmed' }, baseHeaders);
+      return sendJson(res, 200, { ok: true, orderId: `ORD-${Date.now()}`, status: 'confirmed', failOpen }, baseHeaders);
     }
 
     if (pathname === '/api/coupon') {
@@ -253,7 +262,6 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { ok: true, received: true }, baseHeaders);
     }
 
-    // Hidden/admin/unknown routes return clean 404 with zero leakage
     return sendJson(res, 404, { error: 'Resource not found.', code: 'NOT_FOUND' }, baseHeaders);
   } catch {
     return sendJson(res, 400, { error: 'Malformed request.', code: 'BAD_REQUEST' });
